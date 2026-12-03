@@ -453,7 +453,7 @@ if(/reg/.test(location.search))tab(true);
 $('lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('lGo').click()});
 
 /* ---------------- admin ---------------- */
-let A=null,openLot=null,lastOk='';const openLots=new Set(),openInv=new Set();
+let A=null,openLot=null,lastOk='';const openLots=new Set(),openInv=new Set();let invQ='';
 const at=()=>ls.get('lp_admin');
 async function act(action,body,btn){busy(btn,true);try{const r=await api(action,body,at());return r}catch(e){if(e.status===401){ls.set('lp_admin',null);loadAdmin()}throw e}finally{busy(btn,false)}}
 async function loadAdmin(){
@@ -515,9 +515,11 @@ function renderAdmin(){
   <div class="sec card" id="a-kliyan">
     <h3 style="font-size:20px">👥 Kliyan ki enskri yo (${a.investors.length})</h3>
     <p class="muted" style="margin:4px 0 8px">Envestisè aktif (ki gen omwen 1 aksyon): <b>${a.active}/${S.maxInv}</b></p>
+    <input type="search" id="invQ" placeholder="🔎 Chèche yon kliyan: non, kòd (LP-…), telefòn oswa imèl" value="${esc(invQ)}" style="width:100%;margin:0 0 6px">
+    <div class="muted" id="invNone" style="margin:8px 0" hidden>Pa gen kliyan ki koresponn ak rechèch sa a.</div>
     ${a.investors.map(i=>{const my=[];a.lots.forEach(l=>l.shares.forEach((sh,ix)=>{if(sh.inv===i.id)my.push({l,sh,ix})}));
       const todo=k=>my.filter(x=>!x.sh[k]).length;
-      return `<details class="row" style="display:block" data-inv="${i.id}" ${openInv.has(i.id)?'open':''}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>${esc(i.name)}</b> <span class="muted">· ${esc(i.code)}</span>${i.locked?' <span class="tag t-gold">Bloke</span>':''}<div class="muted">${i.shares?i.shares+' aksyon · '+my.filter(x=>x.sh.vann).length+' vann':'Poko envesti'}${i.money.ready?' · bous: '+fm(i.money.ready):''}</div></span><span class="muted" style="color:var(--em)">▸</span></summary>
+      return `<details class="row" style="display:block" data-inv="${i.id}" data-q="${esc([i.name,i.code,i.phone,i.email].filter(Boolean).join(' ').toLowerCase())}" ${openInv.has(i.id)?'open':''}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>${esc(i.name)}</b> <span class="muted">· ${esc(i.code)}</span>${i.locked?' <span class="tag t-gold">Bloke</span>':''}<div class="muted">${i.shares?i.shares+' aksyon · '+my.filter(x=>x.sh.vann).length+' vann':'Poko envesti'}${i.money.ready?' · bous: '+fm(i.money.ready):''}</div></span><span class="muted" style="color:var(--em)">▸</span></summary>
       <div class="muted" style="margin-top:6px">${i.phone?'📞 '+esc(fmtNum(i.phone)):''}${i.email?' · ✉️ '+esc(i.email):''} · enskri ${fd(i.joined)}${i.money.stock?' · nan machandiz: '+fm(i.money.stock):''}${i.money.paid?' · deja retire: '+fm(i.money.paid):''}</div>
       ${my.length?`<div style="margin:10px 0 4px;font-weight:600">Aksyon li yo</div>
       ${my.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:14px;margin-bottom:6px">${esc(x.l.name)} <span class="muted">#${x.sh.n}</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${[['achte','Achte'],['dispo','Disponib'],['vann','Vann']].map(([k,t])=>`<button class="sm" data-step="${k}" data-on="${x.sh[k]?0:1}" data-l="${x.l.id}" data-i="${x.ix}" style="padding:0 4px;${x.sh[k]?'background:var(--em);border-color:var(--em);color:#fff':''}">${x.sh[k]?'✓ '+t:t}</button>`).join('')}</div></div>`).join('')}
@@ -637,6 +639,11 @@ function bindAdmin(){
     if($('nProf').value===''||+$('nProf').value<0){e.textContent='Mete benefis envestisè a pou chak aksyon.';return}
     try{const r=await act('lot-add',{name,detail:$('nDet').value.trim(),loc:$('nLoc').value,qty,price,profit:Math.round(+$('nProf').value)},$('nGo'));openLot=r.id;toast('Aksyon yo ajoute.');loadAdmin()}catch(x){e.textContent=x.message}
   };
+  const fInv=()=>{const t=invQ.trim().toLowerCase(),d=t.replace(/\D/g,'');let n=0;const all=q('details[data-inv]');
+    all.forEach(x=>{const ok=!t||x.dataset.q.includes(t)||(d.length>=3&&x.dataset.q.replace(/\D/g,'').includes(d));x.hidden=!ok;if(ok)n++});
+    const none=document.getElementById('invNone');if(none)none.hidden=!(t&&!n);
+    if(t&&n===1)all.forEach(x=>{if(!x.hidden)x.open=true})};
+  const iq=document.getElementById('invQ');if(iq){iq.oninput=()=>{invQ=iq.value;fInv()};fInv()}
   q('details[data-inv]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)openInv.add(d.dataset.inv);else openInv.delete(d.dataset.inv)}));
   q('details[data-lot]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)openLots.add(d.dataset.lot);else openLots.delete(d.dataset.lot);const m=d.querySelector('summary span[style*="--em"]');if(m)m.textContent=d.open?'▾ Fèmen':'▸ Louvri'}));
   q('[data-step]').forEach(b=>b.onclick=async()=>{const on=b.dataset.on==='1';if(!on&&!confirm('Anile etap sa a?'))return;try{await act('share-step',{lot:b.dataset.l,i:+b.dataset.i,step:b.dataset.step,on},b);loadAdmin()}catch(e){toast(e.message,true)}});
