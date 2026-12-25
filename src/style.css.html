@@ -23,6 +23,11 @@ header.top{background:var(--deep);color:#fff}
 .navl a.on{background:var(--gold);color:#412402;border-color:var(--gold)}
 .hero{padding:28px 0 36px}
 .hero h1{font-size:32px;max-width:620px}
+.hvid{margin:18px 0 0;max-width:340px}
+.hvid video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#0a3b2f}
+.hvid video:fullscreen{object-fit:contain;border-radius:0}
+.hvid figcaption{font-size:14px;color:var(--mint2);margin-top:8px}
+@media (min-width:860px){.hero:has(.hvid):not(.hidden){display:grid;grid-template-columns:1fr 300px;column-gap:40px;align-content:start}.hero>*{grid-column:1}.hero>.hvid{grid-column:2;grid-row:1/6;margin:0}.hero>.stats{align-self:end}}
 .hero p{color:var(--mint2);max-width:560px;margin:10px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px;max-width:620px}
 .stat{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px}

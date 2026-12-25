@@ -205,7 +205,7 @@ function route(){
   const h=(location.hash||'#akey').slice(1);
   const v=VIEWS.includes(h)?h:(h==='envesti'?'akey':'akey');
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
-  $('hero').classList.toggle('hidden',v!=='akey');
+  $('hero').classList.toggle('hidden',v!=='akey');if(v!=='akey')$('hVid').pause();
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===v));
   if(v==='akey'){loadSite();if(h==='envesti')setTimeout(()=>$('envesti').scrollIntoView(),50)}
   if(v==='kont')loadMe();
